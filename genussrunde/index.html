@@ -1,0 +1,54 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genussrunde anfragen – Sanne kocht</title>
+<meta property="og:title" content="Genussrunde anfragen – Sanne kocht">
+<meta property="og:description" content="Gemeinsam probieren, plaudern und genießen – such dir dein Format aus.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,Arial,sans-serif;color:#1D1D1B;background:#fff}
+main{max-width:560px;margin:0 auto;padding:26px 20px 50px}
+.logo{width:190px;display:block;margin:0 auto 14px}
+h1{color:#11503F;font-size:26px;text-align:center;margin:10px 0 8px}
+.intro{text-align:center;font-size:16px;line-height:1.6;margin:0 0 26px}
+h2{color:#11503F;font-size:19px;margin:30px 0 12px}
+.card{border:1px solid #e4e4e4;border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.card b{color:#66253F;font-size:16px}
+.card p{margin:6px 0 0;font-size:15px;line-height:1.55}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #ccc;border-radius:10px}
+textarea{min-height:90px}
+.btn{display:block;width:100%;margin-top:22px;background:#11503F;color:#fff;border:0;font-weight:700;font-size:17px;padding:15px;border-radius:40px;cursor:pointer}
+.hint{font-size:13px;color:#777;line-height:1.5;margin-top:12px;text-align:center}
+</style></head><body><main>
+<img class="logo" src="logo.png" alt="Sanne kocht – einfach. gut. geniessen.">
+<h1>Lust auf eine Genussrunde?</h1>
+<p class="intro">Gemeinsam probieren, plaudern und neue Lieblinge entdecken – bei dir zu Hause, mit deinen Liebsten. Ich bringe die Leckereien mit und führe dich durch den Abend.</p>
+
+<h2>So kannst du mit mir genießen</h2>
+<div class="card"><b>Kennenlern-Verkostung</b><p>Wir sprechen vorher kurz darüber, wie du gern kochst – und ich bringe genau die Produkte mit, die zu dir passen.</p></div>
+<div class="card"><b>Genussabend mit Freunden</b><p>Der Klassiker: Du lädst ein, ich führe euch von Dips über Hauptgang-Ideen bis zum Dessert. Als Gastgeber gibt es ein Dankeschön.</p></div>
+<div class="card"><b>Genusskorb auf Zeit</b><p>Ein Themenkorb mit Produkten und Rezepten zum Nachkochen, ganz in Ruhe bei dir zu Hause.</p></div>
+<div class="card"><b>Verkostung per WhatsApp</b><p>Du bekommst ein Probierpaket und wir verkosten gemeinsam online – ideal, wenn es zeitlich knapp ist oder du weiter weg wohnst.</p></div>
+
+<h2>Deine Anfrage</h2>
+<form id="f">
+<label for="name">Dein Name</label><input id="name" required>
+<label for="ort">Wohnort</label><input id="ort" placeholder="z. B. Würselen">
+<label for="format">Was interessiert dich?</label>
+<select id="format"><option>Kennenlern-Verkostung</option><option>Genussabend mit Freunden</option><option>Genusskorb auf Zeit</option><option>Verkostung per WhatsApp</option><option>Ich weiß es noch nicht</option></select>
+<label for="gaeste">Wie viele Personen ungefähr?</label><input id="gaeste" placeholder="z. B. 6">
+<label for="zeit">Wunschzeitraum</label><input id="zeit" placeholder="z. B. Januar, gern freitags">
+<label for="msg">Was möchtest du mir noch sagen?</label><textarea id="msg" placeholder="Wie kochst du gern? Gibt es Vorlieben oder Unverträglichkeiten?"></textarea>
+<button class="btn" type="submit">Anfrage per WhatsApp senden</button>
+<p class="hint">Deine Angaben werden nicht gespeichert. Beim Absenden öffnet sich WhatsApp mit deiner fertigen Nachricht an mich – du schickst sie nur noch ab. Ich melde mich dann persönlich bei dir.</p>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
+var v=function(id){return document.getElementById(id).value.trim()};
+var t='Hallo Sanne, ich interessiere mich für eine Genussrunde.\n\nName: '+v('name')+'\nWohnort: '+v('ort')+'\nFormat: '+v('format')+'\nPersonen: '+v('gaeste')+'\nWunschzeitraum: '+v('zeit')+(v('msg')?'\n\n'+v('msg'):'');
+try{window.goatcounter.count({path:'anfrage-gesendet-'+v('format'),title:'Genussrunde Anfrage',event:true})}catch(x){}
+setTimeout(function(){location.href='https://wa.me/491605623490?text='+encodeURIComponent(t);},300);});
+</script>
+<script data-goatcounter="https://sannekocht.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</main></body></html>
