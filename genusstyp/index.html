@@ -140,7 +140,7 @@ const TYPEN={
  suess:{n:"Süßschnabel",boost:["suess","frucht","mild"],t:"Ein Löffel Joghurt mit fruchtiger Creme, ein Kaffee mit feiner Würze, ein Stück Kuchen am Sonntag. Bei dir darf es süß sein, und genau dafür gibt es ein paar echte Schätze."}
 };
 const Q=[
- {id:"abend",k:"Los geht's",t:"Wie sieht ein richtig guter Genussabend bei dir aus?",h:"Eins oder zwei, ganz wie es bei dir ist.",max:2,o:[
+ {id:"abend",k:"Los geht's",t:"Wie sieht ein richtig guter Genussabend bei dir aus?",h:"Bis zu drei Antworten, ganz wie es bei dir ist.",max:3,o:[
   ["feier","Feierabend und Sofa","schnell, unkompliziert, lecker"],
   ["gast","Freunde am Tisch","Brot, Dips und Käse für alle"],
   ["grill","Der Grill ist an","Garten, Balkon oder Pfanne"],
@@ -151,7 +151,7 @@ const Q=[
   ["salat","Salate & Bowls",""],["brot","Brot, Dips & Aufstriche",""],["kaese","Käse & Fingerfood",""],
   ["pasta","Pasta & Pizza",""],["grill","Fleisch, Fisch & Grill",""],["kartoffel","Kartoffeln, Gemüse & Ei",""],
   ["suppe","Suppen & Soßen",""],["orient","Curry & Orient",""],["suess","Süßes & Frühstück",""]]},
- {id:"geschmack",k:"Mmh",t:"Welcher Geschmack bringt dich zum Lächeln?",h:"Mehrere Antworten sind erlaubt.",max:3,o:[
+ {id:"geschmack",k:"Mmh",t:"Welcher Geschmack bringt dich zum Lächeln?",h:"Bis zu drei Antworten.",max:3,o:[
   ["mild","Mild & fein",""],["kraeuter","Kräuterfrisch",""],["frucht","Fruchtig",""],
   ["herzhaft","Herzhaft & rauchig",""],["knobi","Knoblauch darf sein",""],["exotisch","Exotisch & feurig",""]]},
  {id:"vk",t:"Bei welcher Genussrunde warst du schon dabei?",h:"Dann weiß ich, was du schon probiert hast, und zeige dir Neues. Mehrere Antworten sind erlaubt.",max:3,ex:"keine",o:[
@@ -161,6 +161,7 @@ const Q=[
  {id:"wer",k:"Zum Schluss",t:"Für wen ist dein Set?",h:"",max:1,o:[["ich","Für mich",""],["geschenk","Zum Verschenken","für jemanden, der gern kocht"]]}
 ];
 let P=[],A={},step=0,pick={},vorschau=false;
+const QA=()=>marktAktiv()?Q.filter(q=>["abend","tisch","geschmack"].includes(q.id)):Q;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>n.toFixed(2).replace(".",",")+" €";
@@ -169,7 +170,7 @@ const preis=p=>promoAktiv()?`<span class="old">${eur(p)}</span><span class="pric
 
 function show(id){for(const s of["start","quiz","res"])$(s).style.display=s===id?"block":"none";scrollTo(0,0)}
 function renderQ(){
- const q=Q[step];$("barI").style.width=(step/Q.length*100)+"%";$("cnt").textContent=`${step+1}/${Q.length}`;
+ const QL=QA(),q=QL[step];$("barI").style.width=(step/QL.length*100)+"%";$("cnt").textContent=`${step+1}/${QL.length}`;
  let o=q.o.map(([k,b,sm])=>[k,esc(b),esc(sm)]);
  if(q.id==="set")o=Object.entries(SETS).map(([k,s])=>[k,`${esc(s.n)} · ${preis(s.p)}`,esc(s.kurz)]);
  const sel=A[q.id]||[];
@@ -181,7 +182,7 @@ function renderQ(){
   A[q.id]=s;renderQ()});
  if($("nx"))$("nx").onclick=next;
 }
-function next(){if(step<Q.length-1){step++;renderQ()}else result()}
+function next(){if(step<QA().length-1){step++;renderQ()}else result()}
 function score(p){
  const t=A.tisch||[],g=A.geschmack||[],ab=A.abend||[];let s=0;
  t.forEach(x=>{if(p.tisch.includes(x))s+=2});
@@ -200,20 +201,24 @@ function swap(slot,i,hab){
  for(let j=1;j<=r.length;j++){const c=r[(cur+j+r.length)%r.length];if(!taken.has(c.id)){pick[slot][i]=c.id;break}}
  renderRes();
 }
-function result(){fill();renderRes();show("res")}
+function result(){if(!marktAktiv())fill();renderRes();show("res")}
 const heute=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const marktAktiv=()=>/[?&]markt/.test(location.search)||location.hash==="#markt"||(heute()>=MARKT.von&&heute()<=MARKT.bis);
 function marktTipps(){
  const own=new Set(A.glas||[]),pool=P.filter(p=>MARKT.ids.includes(p.id)&&!own.has(p.id)).map(p=>[p,score(p)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
- const e=pool.filter(p=>p.slot==="essig").slice(0,1),g=pool.filter(p=>p.slot!=="essig").slice(0,2);
+ const e=pool.filter(p=>p.slot==="essig").slice(0,2),g=pool.filter(p=>p.slot!=="essig").slice(0,3);
  return [...g,...e];
 }
 function renderRes(){
  const ab=(A.abend&&A.abend.length)?A.abend:[Object.keys(TYPEN)[0]],ty=TYPEN[ab[0]]||Object.values(TYPEN)[0],ty2=ab[1]?TYPEN[ab[1]]:null,set=SETS[(A.set||[])[0]]||Object.values(SETS)[0],gift=(A.wer||[])[0]==="geschenk",byId=Object.fromEntries(P.map(p=>[p.id,p]));
  const items=[];
  let h=`<div class="typ"><p class="sub">${gift?"Dein Lieblingsmensch ist ein echter":"Du bist ein echter"}</p><h1 class="hand">${esc(ty.n)}</h1><p>${esc(gift?"Wer so gern isst, freut sich über ein Set, das genau dazu passt. Hier ist mein Vorschlag für deinen Lieblingsmenschen.":ty.t)}</p>${ty2?`<p class="sub">mit einer Prise ${esc(ty2.n)}</p>`:""}</div>`;
- if(marktAktiv()){const mt=marktTipps();h+=`<section class="sage markt"><h2>Heute an meinem Stand ${esc(MARKT.ort)}</h2><p>Diese drei Lieblinge passen zu dir. Komm zu mir an den Stand, dann probieren wir sie zusammen.</p><div class="prods">${mt.map(p=>`<div class="prod"><img src="img/${p.id}.webp" alt="${esc(p.name)}"><div><h4>${esc(p.name)}</h4><div class="k">${esc(p.kat)}</div><p>${esc(p.desc)}</p><ul>${p.passt.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</div></section>`}
+ if(marktAktiv()){const mt=marktTipps();h+=`<section class="sage markt"><h2>Heute an meinem Stand ${esc(MARKT.ort)}</h2><p>Diese fünf Lieblinge passen zu dir. Komm zu mir an den Stand, dann probieren wir sie zusammen und du nimmst deine Favoriten gleich mit.</p><div class="prods">${mt.map(p=>`<div class="prod"><img src="img/${p.id}.webp" alt="${esc(p.name)}"><div><h4>${esc(p.name)}</h4><div class="k">${esc(p.kat)}</div><p>${esc(p.desc)}</p><ul>${p.passt.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</div></section>`}
  const mk=marktAktiv();
+ if(mk){const mt=marktTipps(),mm=`Hallo Sanne, ich habe dein Genuss-Quiz am Markt gemacht und bin ein echter ${ty.n}. Mich interessieren:\n${mt.map(p=>"• "+p.name).join("\n")}\nMagst du dich bei mir melden?`;
+  h+=`<p class="extra" style="text-align:center;margin:8px 0 28px">Lieber später bestellen? <a href="https://wa.me/${WA}?text=${encodeURIComponent(mm)}" onclick="try{goatcounter.count({path:'genusstyp-bestellung',event:true})}catch(e){}">Schreib mir per WhatsApp.</a></p>`;
+  h+=`<section><h2>Lieber erst probieren?</h2><p>Bei einer Genussrunde lädst du deine Lieblingsmenschen ein, und wir probieren gemeinsam, was euch schmeckt. Ganz ohne Mindestzahl.</p><a class="btn w" href="${VERK}">Genussrunde anfragen</a></section><div class="again"><button id="neu">Nochmal starten</button></div>`;
+  $("res").innerHTML=h;if($("neu"))$("neu").onclick=restart;return}
  h+=`<section>${mk?`<p class="sub">Und als Set?</p>`:""}<h2>${gift?"Das":"Dein"} ${esc(set.n)}, schon passend gefüllt</h2>${promoAktiv()?`<span class="promo">${PROMO.pct} % günstiger</span>`:""}<p>${(A.vk||[]).some(v=>v!=="keine")||(A.glas||[]).length?"Ich habe nur Gläser genommen, die du noch nicht kennst. ":""}Gefällt dir ein Glas nicht oder hast du es schon? Dann tausch es mit einem Tipp aus.</p>`;
  for(const[slot,ids]of Object.entries(pick)){
   h+=`<div class="slot">${SLOTN[slot]}</div><div class="prods">`;
