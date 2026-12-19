@@ -209,11 +209,12 @@ function marktTipps(){
  return [...g,...e];
 }
 function renderRes(){
- const ab=A.abend,ty=TYPEN[ab[0]],ty2=ab[1]?TYPEN[ab[1]]:null,set=SETS[A.set[0]],gift=A.wer[0]==="geschenk",byId=Object.fromEntries(P.map(p=>[p.id,p]));
+ const ab=A.abend,ty=TYPEN[ab[0]],ty2=ab[1]?TYPEN[ab[1]]:null,set=SETS[(A.set||[])[0]]||Object.values(SETS)[0],gift=(A.wer||[])[0]==="geschenk",byId=Object.fromEntries(P.map(p=>[p.id,p]));
  const items=[];
  let h=`<div class="typ"><p class="sub">${gift?"Dein Lieblingsmensch ist ein echter":"Du bist ein echter"}</p><h1 class="hand">${esc(ty.n)}</h1><p>${esc(gift?"Wer so gern isst, freut sich über ein Set, das genau dazu passt. Hier ist mein Vorschlag für deinen Lieblingsmenschen.":ty.t)}</p>${ty2?`<p class="sub">mit einer Prise ${esc(ty2.n)}</p>`:""}</div>`;
- if(marktAktiv()){const mt=marktTipps();h+=`<section class="sage markt"><h2>Heute an meinem Stand ${esc(MARKT.ort)}</h2><p>Diese drei Lieblinge passen zu dir, und ich habe sie direkt hier. Sprich mich an, dann darfst du probieren.</p><div class="prods">${mt.map(p=>`<div class="prod"><img src="img/${p.id}.webp" alt="${esc(p.name)}"><div><h4>${esc(p.name)}</h4><div class="k">${esc(p.kat)}</div><p>${esc(p.desc)}</p><ul>${p.passt.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</div></section>`}
- h+=`<section><h2>${gift?"Das":"Dein"} ${esc(set.n)}, schon passend gefüllt</h2>${promoAktiv()?`<span class="promo">Im Januar ${PROMO.pct} % günstiger</span>`:""}<p>${(A.vk||[]).some(v=>v!=="keine")||(A.glas||[]).length?"Ich habe nur Gläser genommen, die du noch nicht kennst. ":""}Gefällt dir ein Glas nicht oder hast du es schon? Dann tausch es mit einem Tipp aus.</p>`;
+ if(marktAktiv()){const mt=marktTipps();h+=`<section class="sage markt"><h2>Heute an meinem Stand ${esc(MARKT.ort)}</h2><p>Diese drei Lieblinge passen zu dir, und ich habe sie heute direkt hier dabei. Sprich mich an, probier in Ruhe und nimm sie gleich mit nach Hause.</p><div class="prods">${mt.map(p=>`<div class="prod"><img src="img/${p.id}.webp" alt="${esc(p.name)}"><div><h4>${esc(p.name)}</h4><div class="k">${esc(p.kat)}</div><p>${esc(p.desc)}</p><ul>${p.passt.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</div></section>`}
+ const mk=marktAktiv();
+ h+=`<section>${mk?`<p class="sub">Lieber in Ruhe von zu Hause aussuchen?</p>`:""}<h2>${gift?"Das":"Dein"} ${esc(set.n)}, schon passend gefüllt</h2>${promoAktiv()?`<span class="promo">${PROMO.pct} % günstiger</span>`:""}<p>${(A.vk||[]).some(v=>v!=="keine")||(A.glas||[]).length?"Ich habe nur Gläser genommen, die du noch nicht kennst. ":""}Gefällt dir ein Glas nicht oder hast du es schon? Dann tausch es mit einem Tipp aus.</p>`;
  for(const[slot,ids]of Object.entries(pick)){
   h+=`<div class="slot">${SLOTN[slot]}</div><div class="prods">`;
   ids.forEach((id,i)=>{const p=byId[id];items.push(p.name);
@@ -222,7 +223,7 @@ function renderRes(){
  }
  h+=`<p class="extra">${esc(set.extra)}</p></section>`;
  const msg=`Hallo Sanne, ich habe dein Genuss-Quiz gemacht und ${gift?"suche ein Geschenk für jemanden, der ein echter "+ty.n+" ist":"bin ein echter "+ty.n}. Ich hätte gern das ${set.n} mit:\n${items.map(x=>"• "+x).join("\n")}\nMagst du dich bei mir melden?`;
- h+=`<section class="sage sum"><h2>Dein Set bestellen</h2><div class="row"><b>${esc(set.n)}</b><span>${preis(set.p)}</span></div><p>Schick mir deine Auswahl ganz einfach per WhatsApp. Ich melde mich persönlich bei dir und kümmere mich um alles.</p><a class="btn" onclick="try{goatcounter.count({path:'genusstyp-bestellung',event:true})}catch(e){}" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">Bei mir bestellen per WhatsApp</a></section>`;
+ h+=`<section class="sage sum"><h2>${mk?"Von zu Hause bestellen":"Dein Set bestellen"}</h2><div class="row"><b>${esc(set.n)}</b><span>${preis(set.p)}</span></div><p>${mk?"Schau dir alles zu Hause in Ruhe an und schick mir deine Auswahl dann einfach per WhatsApp. Ich melde mich persönlich bei dir und kümmere mich um alles.":"Schick mir deine Auswahl ganz einfach per WhatsApp. Ich melde mich persönlich bei dir und kümmere mich um alles."}</p><a class="btn" onclick="try{goatcounter.count({path:'genusstyp-bestellung',event:true})}catch(e){}" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">Bei mir bestellen per WhatsApp</a></section>`;
  h+=`<section><h2>Lieber erst probieren?</h2><p>Bei einer Genussrunde lädst du deine Lieblingsmenschen ein, und wir probieren gemeinsam, was euch schmeckt. Ganz ohne Mindestzahl.</p><a class="btn w" href="${VERK}">Genussrunde anfragen</a></section>`;
  h+=`<div class="again"><button id="neu">Nochmal starten</button></div>`;
  $("res").innerHTML=h;
