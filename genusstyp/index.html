@@ -123,7 +123,7 @@ const D="KBpMBwFJVUNKEAYPBQIARhsMBRUHBABDBhkKDg1WX0FMAAQGCkFSVFElGwAOBwpDPBseABo
 {
 const WA="491605623490", VERK="https://www.sannekocht.com/verkostung";
 const MARKT={von:"2026-12-19",bis:"2026-12-20",ort:"im Energetikon",ids:["marillen-kraeuter-creme","yuzu-peach","dunkle-tomaten-creme","cranberry-creme","milder-kraeuterbalsam","schalotten-creme","wildberry-creme","feige-dattel-creme","mango-zitronen-creme","sanfte-traube","granatapfel-creme","orient-creme","nuss-creme","balsamico-rose","erdbeer-auf-rhabarber","aioli","bruschetta-verde","gyros-gaudi","indien-traum","kraeuter-freude","pasta-party","pimp-my-bread","rub-around","svenska-schmaus","tango-argentino","tzaziki","bruschetta","feines-sueppchen","flamm-drauf","miss-mapfel"]};
-const PROMO={von:"2027-01-01",bis:"2027-01-31",pct:20};
+const PROMO={aktiv:false,pct:20};
 const SETS={
  genuss:{n:"Genuss-Set",p:49.99,slots:{salz:2,gewuerz:3},extra:"Dazu gehören 3 Genuss-Verschlüsse.",kurz:"2 Salze oder Pfeffer, 3 Gewürze, Senfe oder Gewürzzucker"},
  probier:{n:"Probier-Set",p:59.99,slots:{salz:1,essig:2,gewuerz:2},extra:"Dazu gehören 2 Silikon-Ausgießer.",kurz:"1 Salz, 2 Essig-Cremes, 2 Gewürze"},
@@ -160,11 +160,11 @@ const Q=[
  {id:"set",k:"Fast geschafft",t:"Wie groß darf dein Genuss-Start sein?",h:"Alle Sets stellst du frei zusammen. Ich fülle sie dir schon mal passend vor.",max:1,o:[]},
  {id:"wer",k:"Zum Schluss",t:"Für wen ist dein Set?",h:"",max:1,o:[["ich","Für mich",""],["geschenk","Zum Verschenken","für jemanden, der gern kocht"]]}
 ];
-let P=[],A={},step=0,pick={},vorschau=location.hash==="#januar";
+let P=[],A={},step=0,pick={},vorschau=false;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>n.toFixed(2).replace(".",",")+" €";
-const promoAktiv=()=>{if(vorschau)return true;const d=new Date(),s=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;return s>=PROMO.von&&s<=PROMO.bis};
+const promoAktiv=()=>PROMO.aktiv;
 const preis=p=>promoAktiv()?`<span class="old">${eur(p)}</span><span class="price">${eur(Math.round(p*(100-PROMO.pct))/100)}</span>`:`<span class="price">${eur(p)}</span>`;
 
 function show(id){for(const s of["start","quiz","res"])$(s).style.display=s===id?"block":"none";scrollTo(0,0)}
