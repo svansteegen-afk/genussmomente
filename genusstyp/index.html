@@ -209,7 +209,7 @@ function marktTipps(){
  return [...g,...e];
 }
 function renderRes(){
- const ab=A.abend,ty=TYPEN[ab[0]],ty2=ab[1]?TYPEN[ab[1]]:null,set=SETS[(A.set||[])[0]]||Object.values(SETS)[0],gift=(A.wer||[])[0]==="geschenk",byId=Object.fromEntries(P.map(p=>[p.id,p]));
+ const ab=(A.abend&&A.abend.length)?A.abend:[Object.keys(TYPEN)[0]],ty=TYPEN[ab[0]]||Object.values(TYPEN)[0],ty2=ab[1]?TYPEN[ab[1]]:null,set=SETS[(A.set||[])[0]]||Object.values(SETS)[0],gift=(A.wer||[])[0]==="geschenk",byId=Object.fromEntries(P.map(p=>[p.id,p]));
  const items=[];
  let h=`<div class="typ"><p class="sub">${gift?"Dein Lieblingsmensch ist ein echter":"Du bist ein echter"}</p><h1 class="hand">${esc(ty.n)}</h1><p>${esc(gift?"Wer so gern isst, freut sich über ein Set, das genau dazu passt. Hier ist mein Vorschlag für deinen Lieblingsmenschen.":ty.t)}</p>${ty2?`<p class="sub">mit einer Prise ${esc(ty2.n)}</p>`:""}</div>`;
  if(marktAktiv()){const mt=marktTipps();h+=`<section class="sage markt"><h2>Heute an meinem Stand ${esc(MARKT.ort)}</h2><p>Diese drei Lieblinge passen zu dir, und ich habe sie heute direkt hier dabei. Sprich mich an, probier in Ruhe und nimm sie gleich mit nach Hause.</p><div class="prods">${mt.map(p=>`<div class="prod"><img src="img/${p.id}.webp" alt="${esc(p.name)}"><div><h4>${esc(p.name)}</h4><div class="k">${esc(p.kat)}</div><p>${esc(p.desc)}</p><ul>${p.passt.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</div></section>`}
